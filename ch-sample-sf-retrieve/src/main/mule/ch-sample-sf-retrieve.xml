@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	<salesforce:sfdc-config name="Salesforce_Config" doc:name="Salesforce Config" doc:id="a3fa9a8a-9b2a-403b-ba31-edd06c3dbbba" >
+		<salesforce:jwt-connection consumerKey="3MVG9HtWXcDGV.nHq6f5qRPxkVZ8wTTwn9ZOEKjY5QtyrmPhYTXJKRZB_QEtYY.q7W3Dt8unvD9bCxAX4UOZC" keyStore="keystore.jks" storePassword="MuleJwt2026" certificateAlias="mulejwt" principal="integration.user@myorg.dev.trial" audienceUrl="https://login.salesforce.com" />
+	</salesforce:sfdc-config>
+	<flow name="ch-sample-sf-retrieveFlow" doc:id="2fce4d6e-0688-4d1b-a903-93c17f6986bb" >
+		<logger level="INFO" doc:name="Logger" doc:id="28d15b9c-0d57-4d8b-86a0-37e8b5ccd191" message="Request reached ch-sample-sf-retrieveFlow::  #[payload]"/>
+		<choice doc:name="Choice" doc:id="e570907d-fac4-49d5-b1c0-d21580e3dad8" >
+			<when expression="#[!isEmpty(vars.account_id)]">
+				<salesforce:retrieve type="Account" doc:name="Retrieve" doc:id="37b2bbbb-704d-4d14-ac58-790dd2ae5efd" config-ref="Salesforce_Config" target="sf-retrieve-response">
+			<salesforce:retrieve-request><![CDATA[#[{
+
+"ids": vars.account_id,
+"fields": ["Id", "Name", "AccountNumber", "Industry", "Type", "Phone", "Website"]
+
+}]]]></salesforce:retrieve-request>
+		</salesforce:retrieve>
+			</when>
+			<otherwise >
+				<salesforce:query doc:name="Query" doc:id="6f5abb5f-5174-42c1-bf5c-86ef50adade7" config-ref="Salesforce_Config" target="sf-query-response">
+					<salesforce:salesforce-query ><![CDATA[Select Id, Name, Phone, AccountNumber, BillingAddress, Website from Account]]></salesforce:salesforce-query>
+				</salesforce:query>
+			</otherwise>
+		</choice>
+		<logger level="INFO" doc:name="Logger" doc:id="0ac7041c-47f9-45aa-b61a-f942ea71045c" message='#[%dw 2.0&#10;output application/json&#10;---&#10;"Response from SF retrieve" : payload]'/>
+	</flow>
+</mule>

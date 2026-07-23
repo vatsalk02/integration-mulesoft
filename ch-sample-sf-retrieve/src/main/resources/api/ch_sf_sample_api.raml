@@ -1,0 +1,102 @@
+#%RAML 1.0
+title: Sample Salesforce API
+version: v1
+baseUri: http//localhost:8081/api/v1
+protocols: [HTTP, HTTPS]
+mediaType: application/json
+
+types:
+  account_id:
+    type: string
+    pattern: "^[a-zA-Z0-9]{15}([a-zA-Z0-9]{3})?$"
+    default: '001fj00001PRlwoAAD'
+    example: '001fj00001PRlwoAAD'
+
+      
+/get-account:
+  get:
+    description: Retrieve all employees from Salesforce.
+    queryParameters:
+      limit:
+        type: integer
+        required: false
+        minimum: 1
+        maximum: 100
+        default: 20
+    responses:
+      200:
+        body:
+          application/json:
+            example:
+              [
+                {
+                  "employeeId": "001",
+                  "firstName": "John",
+                  "lastName": "Doe",
+                  "department": "IT",
+                  "email": "john.doe@company.com",
+                  "status": "ACTIVE"
+                }
+              ]
+  /{account_id}:
+    uriParameters:
+      account_id:
+        type: account_id
+    get:
+      description: Retrive specific account based on recordId
+      responses:
+        200:
+          body:
+            application/json:
+              example:
+                [
+                  {
+                    "employeeId": "001",
+                    "firstName": "John",
+                    "lastName": "Doe",
+                    "department": "IT",
+                    "email": "john.doe@company.com",
+                    "status": "ACTIVE"
+                  }
+                ]
+      
+/create-account:
+  post:
+    description: Create a new employee in Salesforce in account.
+    body:
+      application/json:
+        example:
+          {
+              "firstName": "John",
+              "lastName": "Doe",
+              "department": "IT",
+              "email": "john.doe@company.com",
+              "status": "ACTIVE"
+          }
+
+    responses:
+      201:
+        body:
+          application/json:
+            example:
+              {
+                "message": "Employee created successfully",
+                "employeeId": "001"
+              }
+/update-account:
+  /{account_id}:
+    uriParameters:
+      account_id:
+        type: account_id
+    put:
+      description: update the complete record.
+    patch:
+      description: update a field of the record.
+
+/delete-account:
+  /{account_id}:
+    uriParameters:
+      account_id:
+        type: account_id
+    delete:
+      description: Delete the record
