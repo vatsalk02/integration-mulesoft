@@ -1,27 +1,12 @@
-Salesforce OAuth JWT Bearer Flow with MuleSoft – Step-by-Step Setup Guide
+# Salesforce OAuth JWT Bearer Flow — Setup Guide for MuleSoft
 
-This guide walks you through setting up the OAuth 2.0 JWT Bearer flow between a Mule app and Salesforce, starting from scratch. We'll cover certificate generation, Connected App configuration, creating a proper integration user, and wiring everything up in Anypoint Studio. At the end, I’ve included a troubleshooting section with the errors I see most often.
-Why JWT Bearer Flow?
-If you’ve built integrations in MuleSoft, you already know the pain: most APIs need secure, reliable authentication especially when connecting to Salesforce.
-The JWT Bearer Flow is usually the best choice for MuleSoft → Salesforce integrations because it’s purpose-built for server-to-server communication.
-The Problem with Other Flows (like Authorization Code)
-•	Authorization Code + PKCE is designed for user-facing apps (web apps, mobile apps, etc.). It requires a browser redirect and user login.
-•	In MuleSoft, this means your flow would need to handle redirects, store refresh tokens, manage user sessions, and deal with PKCE challenges.
-•	That’s overkill and messy when your Mule application is just acting as a backend service calling Salesforce APIs on a schedule, via triggers, or as part of a system-to-system process.
-You don’t want your integration depending on a human logging in every time it needs a token.
-Why JWT Bearer Makes Sense in MuleSoft
-The JWT Bearer Flow lets your Mule application authenticate as a dedicated integration user using a signed JWT assertion (instead of a username/password or shared secret).
-Here’s why MuleSoft developers love it:
-•	No user interaction — Fully automated. Your Mule app can get a new access token whenever it needs one.
-•	High security — Authentication is based on a digitally signed JWT using your private key. Salesforce verifies it with the public certificate you uploaded. No sensitive credentials travel over the wire.
-•	Simple & Reliable in Anypoint Studio — The Salesforce Connector has native support for OAuth JWT. You just point it to your keystore, consumer key, and integration user — and it handles token refresh automatically.
-•	Great for unattended processes — Batch jobs, real-time API syncs, event-driven flows, System APIs, Process APIs — any backend integration where Mule is the client.
-•	Better governance — You use a dedicated integration user with least-privilege permissions, instead of a real person’s account.
-In short: Authorization Code = “A person is using the app” JWT Bearer = “One system is talking to another system”
-This is exactly the pattern you want for most enterprise MuleSoft + Salesforce integrations.
+This guide walks through setting up the OAuth 2.0 JWT Bearer flow between a Mule application and Salesforce, from scratch — certificate generation, Connected App / External Client App configuration, integration user setup, and the Anypoint Studio connector configuration. It ends with a troubleshooting FAQ covering the most common errors encountered during setup.
 
+## Why JWT Bearer Flow?
 
-Prerequisites
+Unlike the Authorization Code grant, JWT Bearer is a **server-to-server** flow — no browser redirect, no interactive login, no PKCE requirement. It's the standard pattern for backend integrations where a Mule app needs to authenticate as a fixed identity without human involvement each time a token is needed. Salesforce authenticates the request based on a digitally signed assertion rather than a shared secret in transit.
+
+## Prerequisites
 - A Salesforce org where you can create Connected Apps (a free Developer Edition org is highly recommended — trial orgs are restrictive and usually force PKCE).
 - OpenSSL on your machine (Git Bash includes it on Windows).
 - `keytool` from your JDK (should already be available if you have Java set up).
